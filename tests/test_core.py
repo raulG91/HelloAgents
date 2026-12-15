@@ -27,9 +27,17 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(split(6000, ["Ana", "Luis", "Marta"]),
                          {"Ana": 2000, "Luis": 2000, "Marta": 2000})
 
-    def test_uneven_split_uses_floor_division(self):
+    def test_uneven_split_gives_leftover_cents_to_first_people(self):
         self.assertEqual(split(1000, ["Ana", "Luis", "Marta"]),
-                         {"Ana": 333, "Luis": 333, "Marta": 333})
+                         {"Ana": 334, "Luis": 333, "Marta": 333})
+        self.assertEqual(split(1100, ["Ana", "Luis", "Marta"]),
+                         {"Ana": 367, "Luis": 367, "Marta": 366})
+
+    def test_uneven_split_amounts_add_up_to_total(self):
+        people = ["Ana", "Luis", "Marta"]
+        result = split(1000, people)
+        self.assertEqual(sum(result.values()), 1000)
+        self.assertEqual(set(result), set(people))
 
     def test_no_people(self):
         self.assertRaises(ValueError, split, 1000, [])
