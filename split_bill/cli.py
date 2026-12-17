@@ -2,9 +2,9 @@
 
 import sys
 
-from split_bill.core import format_euros, parse_amount, split
+from split_bill.core import format_euros, parse_amount, parse_person, split_weighted
 
-USAGE = "Uso: python -m split_bill IMPORTE PERSONA [PERSONA ...]"
+USAGE = "Uso: python -m split_bill IMPORTE PERSONA[:PESO] [PERSONA[:PESO] ...]"
 
 
 def main(argv=None):
@@ -16,9 +16,11 @@ def main(argv=None):
         return 2
     try:
         total = parse_amount(argv[0])
+        people = [parse_person(text) for text in argv[1:]]
+        shares = split_weighted(total, people)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
-    for person, cents in split(total, argv[1:]).items():
+    for person, cents in shares.items():
         print(f"{person}: {format_euros(cents)}")
     return 0
